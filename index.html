@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fatima ’99">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<title>Fatima ’99 — Game Host</title>
+<style>
+:root{
+  --bg:#0b1020;
+  --panel:#151d31;
+  --panel2:#202b43;
+  --ink:#f7f8fc;
+  --muted:#aab5ca;
+  --accent:#f4c76b;
+  --line:#34415b;
+  --green:#83d6b0;
+  --green-bg:rgba(131,214,176,.14);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+header{
+  position:sticky;top:0;z-index:10;
+  background:rgba(17,24,39,.94);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+  padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));
+  border-bottom:1px solid var(--line);
+}
+.brand{font-size:11px;letter-spacing:1.6px;color:var(--accent);font-weight:800;line-height:1.2}
+.brand-sub{font-weight:800;font-size:15px;line-height:1.25;margin-top:2px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.header-pills{display:flex;align-items:center;gap:6px;flex-shrink:0}
+main{
+  max-width:720px;margin:0 auto;
+  padding:16px max(16px,env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+}
+.screen{display:none}.screen.active{display:block}
+h1{font-size:28px;line-height:1.18;margin:6px 0 8px;letter-spacing:-0.01em}
+h2{font-size:20px;margin:20px 0 10px}
+p{margin:8px 0;color:var(--muted)}
+.kicker{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;color:var(--accent);font-weight:800}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  padding:18px;margin:14px 0;
+}
+.question-card{padding:20px 18px}
+.rule{color:var(--ink);font-size:16px;line-height:1.55;margin-top:8px}
+.muted{color:var(--muted)}
+.big{font-size:25px;line-height:1.28;font-weight:800;margin:6px 0}
+.question{
+  font-size:24px;line-height:1.34;font-weight:750;
+  margin:14px 0 6px;word-break:break-word;white-space:pre-line;
+}
+.controls{display:flex;gap:10px;margin-top:14px}
+.controls button{flex:1}
+button{
+  border:0;border-radius:14px;padding:14px 16px;
+  background:var(--accent);color:#171717;
+  font-size:16px;font-weight:800;min-height:50px;
+  cursor:pointer;touch-action:manipulation;
+  transition:transform .08s ease,opacity .12s ease;
+  font-family:inherit;
+}
+button:active:not(:disabled){transform:scale(.98)}
+button.secondary{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line);padding:6px 12px;min-height:34px;font-size:13px;border-radius:10px}
+button:disabled{opacity:.35;cursor:not-allowed}
+
+.grid{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0}
+.gamebtn{
+  display:flex;align-items:center;gap:14px;
+  text-align:left;background:var(--panel);color:var(--ink);
+  border:1px solid var(--line);min-height:76px;padding:14px 16px;
+  width:100%;
+}
+.gamebtn:active{background:var(--panel2)}
+.gnum{
+  flex-shrink:0;width:34px;height:34px;border-radius:10px;
+  background:rgba(244,199,107,.14);color:var(--accent);
+  border:1px solid rgba(244,199,107,.35);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:800;
+}
+.ginfo{flex:1;min-width:0}
+.gtitle{font-size:16px;font-weight:800;line-height:1.25;color:var(--ink)}
+.gamebtn small{display:block;color:var(--muted);font-weight:500;margin-top:3px;font-size:13px;line-height:1.35}
+.garrow{color:var(--muted);font-size:20px;font-weight:600;flex-shrink:0}
+
+.resume-card{
+  background:linear-gradient(135deg,rgba(244,199,107,.12),rgba(21,29,49,.95));
+  border-color:rgba(244,199,107,.45);
+}
+.resume-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+.pill{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--panel2);color:var(--muted);
+  padding:5px 10px;border-radius:99px;font-size:12px;font-weight:700;
+  white-space:nowrap;
+}
+.pill.offline-ok{background:var(--green-bg);color:var(--green);border:1px solid rgba(131,214,176,.3)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+
+.progress{height:7px;background:var(--panel2);border-radius:9px;overflow:hidden;margin:12px 0}
+.progress span{display:block;height:100%;background:var(--accent);width:0;transition:width .2s ease}
+
+.clue{
+  display:none;margin-top:10px;padding:13px 14px;
+  background:var(--panel2);border:1px solid var(--line);
+  border-radius:12px;color:var(--ink);font-size:16px;line-height:1.45;
+}
+.clue.show{display:block}
+.clue.answer-reveal{background:var(--green-bg);border-color:rgba(131,214,176,.45);color:var(--ink)}
+.host-secret{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:8px;padding:10px 12px;border-radius:12px;
+  background:rgba(255,255,255,.04);border:1px dashed var(--line);
+}
+.secret-masked{filter:blur(7px);user-select:none}
+
+.nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:10;
+  background:rgba(17,24,39,.96);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  display:flex;gap:10px;justify-content:center;
+}
+.nav button{flex:1;max-width:260px;min-height:48px;padding:11px 14px;font-size:15px}
+.small{font-size:13px;line-height:1.45}
+.gold{color:var(--accent)}
+.hide{display:none!important}
+.swipe-hint{text-align:center;font-size:12px;color:var(--muted);margin-top:12px;opacity:.8}
+
+@media(min-width:560px){
+  .grid{grid-template-columns:1fr 1fr}
+  main{padding-top:24px}
+  h1{font-size:32px}
+  .question{font-size:28px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="topline">
+    <div>
+      <div class="brand">FATIMA HIGH SCHOOL · CLASS OF ’99</div>
+      <div class="brand-sub">REUNION GAME HOST</div>
+    </div>
+    <div class="header-pills">
+      <span class="pill" id="offlinePill" title="Offline availability"><span class="dot"></span><span id="offlineText">Caching…</span></span>
+      <span class="pill" id="gameCount">HOME</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="screen active">
+    <div class="kicker">Your host console</div>
+    <h1>Six games.<br><span class="gold">One unforgettable night.</span></h1>
+    <p>Tap a game to start. Read directly from your phone and move through each round with the large buttons or by swiping.</p>
+
+    <div class="card resume-card hide" id="resumeCard">
+      <div class="kicker">In progress</div>
+      <div class="resume-row" style="margin-top:6px">
+        <div>
+          <div style="font-weight:800;font-size:17px" id="resumeTitle"></div>
+          <div class="small muted" id="resumeMeta"></div>
+        </div>
+        <button onclick="resumeSaved()" style="min-height:44px;padding:10px 18px;font-size:15px">Resume →</button>
+      </div>
+    </div>
+
+    <div class="kicker" style="margin-top:18px">Running order — tap to host</div>
+    <div class="grid" id="gameGrid"></div>
+
+    <div class="card">
+      <b>Hosting &amp; Offline Tip</b>
+      <p class="small">This page works <b>100% offline</b> once opened—even in Airplane Mode. Your exact game and question are auto-saved if you lock your phone or switch apps. On iPhone Safari, tap <b>Share → Add to Home Screen</b> for full-screen hosting.</p>
+    </div>
+  </section>
+
+  <section id="game" class="screen">
+    <div class="kicker" id="gameKicker">GAME 1 OF 6</div>
+    <h1 id="gameTitle"></h1>
+    <p id="gameSubtitle"></p>
+    <div class="progress"><span id="bar"></span></div>
+
+    <div class="card question-card" id="questionCard">
+      <div class="topline">
+        <span class="kicker" id="roundLabel">HOST GUIDE</span>
+        <span class="pill" id="counter"></span>
+      </div>
+      <div id="gameBody"></div>
+    </div>
+
+    <div class="controls">
+      <button class="secondary" id="prev" onclick="move(-1)">← Previous</button>
+      <button id="next" onclick="move(1)">Next →</button>
+    </div>
+    <div class="controls">
+      <button class="secondary" id="rulesBtn" onclick="showRules()">Game rules</button>
+      <button class="secondary" onclick="goHome()">All games</button>
+    </div>
+    <div class="card hide" id="rulesCard">
+      <div class="kicker">Rules / host notes</div>
+      <div id="rulesText" class="rule"></div>
+    </div>
+    <div class="swipe-hint">Tip: Swipe left or right on the card to move between prompts</div>
+  </section>
+</main>
+
+<nav class="nav">
+  <button class="secondary" onclick="goHome()">⌂ Games</button>
+  <button onclick="navAction()" id="navNext">Start Game 1 →</button>
+</nav>
+
+<script>
+const games = [
+{title:"Majority Wins",sub:"32 questions · Everyone starts standing",rules:"Everyone starts standing. Option 1 = raise right hand. Option 2 = keep both hands down (still standing). Read both options, allow a moment to choose, then vote simultaneously. Count raised right hands as Option 1; everyone else is Option 2. Minority sits; majority stays standing. If tied, nobody sits. Continue until one person or a small group remains.",items:[
+["Round 1 – Easy Warm-up","Doordarshan / Cable TV"],["Round 1 – Easy Warm-up","Maggi / School canteen samosa"],["Round 1 – Easy Warm-up","Sunday cartoons / Sunday movies"],["Round 1 – Easy Warm-up","School picnic / Annual day"],["Round 1 – Easy Warm-up","Landline / PCO"],["Round 1 – Easy Warm-up","Cricket / Bollywood"],
+["Round 2 – 90s Nostalgia","Sachin Tendulkar / Sourav Ganguly"],["Round 2 – 90s Nostalgia","Kumar Sanu / Udit Narayan"],["Round 2 – 90s Nostalgia","DDLJ / Kuch Kuch Hota Hai"],["Round 2 – 90s Nostalgia","Shaktimaan / Mowgli"],["Round 2 – 90s Nostalgia","Hero pens / Reynolds pens"],["Round 2 – 90s Nostalgia","Cassette player / Walkman"],["Round 2 – 90s Nostalgia","Archies cards / Handwritten greeting cards"],["Round 2 – 90s Nostalgia","Nirma / Surf"],["Round 2 – 90s Nostalgia","Chitrahaar / Rangoli"],
+["Round 3 – Mumbai Childhood","Vada Pav / Pav Bhaji"],["Round 3 – Mumbai Childhood","Gully cricket / Building compound games"],["Round 3 – Mumbai Childhood","Video game parlour / Cycling with friends"],["Round 3 – Mumbai Childhood","Cutting chai / Cold coffee"],["Round 3 – Mumbai Childhood","Bhel Puri / Sev Puri"],["Round 3 – Mumbai Childhood","Marbles / Spinning tops"],
+["Round 4 – School Life Debates","Frontbench / Backbench"],["Round 4 – School Life Debates","Maths / Science"],["Round 4 – School Life Debates","Strict teacher / Friendly teacher"],["Round 4 – School Life Debates","Homework / Surprise tests"],["Round 4 – School Life Debates","School uniform / Casual clothes"],["Round 4 – School Life Debates","School days / College days"],
+["Round 5 – Final Battles","One more year of school / One more year of college"],["Round 5 – Final Battles","Relive the 90s / Experience the future"],["Round 5 – Final Battles","School friends / College friends"],["Round 5 – Final Battles","Be the class topper / Be the class clown"],["Round 5 – Final Battles","Go back to age 15 / Stay exactly as you are"]]},
+{title:"Point Your Finger",sub:"25 questions · Everyone remains seated",rules:"Everyone remains seated and closes their eyes. Read the question and count “1–2–3”. Everyone points at one person. Everyone opens their eyes together. The person receiving the most fingers wins a 90s candy (Mango Bite, Kismi, Poppins, etc.). If there is a tie for highest count, all tied people get candy. Materials: microphone and bowl with 50–60 candies.",items:[
+["Round 1 – Classroom Characters","Who was the biggest backbencher in class?"],["Round 1 – Classroom Characters","Who could talk non-stop, even when the teacher was teaching?"],["Round 1 – Classroom Characters","Who was always up to some mischief but looked completely innocent?"],["Round 1 – Classroom Characters","Who was the teacher's favourite?"],["Round 1 – Classroom Characters","Who was most likely to be found eating someone else's tiffin?"],["Round 1 – Classroom Characters","Who could make the entire class laugh without getting caught?"],
+["Round 2 – School Secrets and Mischief","Who was the biggest flirt in school?"],["Round 2 – School Secrets and Mischief","Who had the maximum crushes?"],["Round 2 – School Secrets and Mischief","Who was most likely to pass love notes in class?"],["Round 2 – School Secrets and Mischief","Who was the best at making excuses for not doing homework?"],["Round 2 – School Secrets and Mischief","Who could convince the teacher to cancel a test?"],["Round 2 – School Secrets and Mischief","Who was most likely to get caught bunking?"],["Round 2 – School Secrets and Mischief","Who knew everybody's secrets?"],["Round 2 – School Secrets and Mischief","Who was the biggest drama queen or king?"],
+["Round 3 – The Unforgettable Ones","Who was most likely to become a celebrity?"],["Round 3 – The Unforgettable Ones","Who was most likely to become a millionaire?"],["Round 3 – The Unforgettable Ones","Who would still get punished by the principal today?"],["Round 3 – The Unforgettable Ones","Who has probably changed the least since school?"],["Round 3 – The Unforgettable Ones","Who is most likely to remember every little school incident?"],["Round 3 – The Unforgettable Ones","Who would be the first to organise another reunion?"],
+["Round 4 – Tonight's Entertainment","Who is most likely to dance like nobody is watching tonight?"],["Round 4 – Tonight's Entertainment","Who is most likely to leave the reunion with a new crush?"],["Round 4 – Tonight's Entertainment","Who is most likely to be the last person on the dance floor?"],["Round 4 – Tonight's Entertainment","Who is most likely to turn this reunion into a party till 2 AM?"],["Round 4 – Tonight's Entertainment","Who is most likely to say goodbye five times but never actually leave?"]]},
+{title:"Guess the Serial — 90s Edition",sub:"15 clue sets · Play 10–15 rounds depending on time",rules:"Read three clues one at a time, starting with the hardest. Participants call out answers. First correct answer earns one point. If nobody guesses after the third clue, reveal the answer and move on. A helper keeps score; highest score wins. Optional: play a few seconds of theme music.",items:[
+["Shaktimaan",["Indian superhero","Alter ego Gangadhar","Fought evil while working as a photographer"]],
+["Hum Paanch",["A father with five daughters","Each daughter has a distinct personality","Popular Indian sitcom"]],
+["Dekh Bhai Dekh",["Comedy about a large family","The Diwan household","Popular Doordarshan sitcom"]],
+["Malgudi Days",["Based on stories by R.K. Narayan","Set in a fictional South Indian town","Swami is a well-known character"]],
+["Byomkesh Bakshi",["A detective solves complicated cases","Created by Sharadindu Bandyopadhyay","Famous Indian fictional detective"]],
+["The Jungle Book",["A boy grows up in a forest","Friends include Baloo and Bagheera","The boy is Mowgli"]],
+["Chandrakanta",["Fantasy kingdoms and romance","Features tilism and aiyyars","Popular fantasy serial"]],
+["Surabhi",["Indian culture and heritage programme","Hosted by Renuka Shahane and Siddharth Kak","Viewers sent postcards and questions"]],
+["Alif Laila",["Stories inspired by One Thousand and One Nights","Magical adventures","Also known as Arabian Nights"]],
+["Flop Show",["Satirical comedy","Created and performed by Jaspal Bhatti","Poked fun at everyday problems"]],
+["Shanti",["Woman journalist at the centre of the story","Mandira Bedi played the title role","Popular 90s drama"]],
+["Tehkikaat",["Detective TV series","Detective Sam D'Silva","Starring Vijay Anand"]],
+["Circus",["Drama about performers and a travelling show","An early-career Shah Rukh Khan appearance","Title refers to the troupe"]],
+["Tara",["Story of urban women","Friendships, relationships and careers","Popular Zee TV series"]],
+["Banegi Apni Baat",["Youth-oriented drama","College-age characters and relationships","Popular 1990s Indian serial"]]]},
+{title:"Last Person Standing",sub:"23 statements · Elimination game",rules:"Everyone starts standing. Read each “Sit down if…” statement in exact order. Anyone to whom it applies sits immediately; everyone else remains standing. No hand raising, voting, follow-ups or explanations. If several sit, continue; if nobody sits, continue. Stop as soon as one person remains. Read slowly and pause. The sequence begins with unusual incidents to avoid eliminating too many people early.",items:[
+["Round 1 – Unusual School Incidents","Sit down if you were ever sent to the principal's office."],["Round 1 – Unusual School Incidents","Sit down if you were ever suspended from a class."],["Round 1 – Unusual School Incidents","Sit down if your parents were specifically called to school because of something you did."],["Round 1 – Unusual School Incidents","Sit down if you ever climbed the school gates."],["Round 1 – Unusual School Incidents","Sit down if you were ever caught cheating in an examination."],["Round 1 – Unusual School Incidents","Sit down if you ever got caught writing a love letter at school."],
+["Round 2 – Rare and Embarrassing Memories","Sit down if you ever had your name written on the classroom blackboard for mischief."],["Round 2 – Rare and Embarrassing Memories","Sit down if you ever had to stand outside the classroom for an entire period."],["Round 2 – Rare and Embarrassing Memories","Sit down if you ever got punished for something your friend actually did."],["Round 2 – Rare and Embarrassing Memories","Sit down if you ever bunked a school examination."],["Round 2 – Rare and Embarrassing Memories","Sit down if you ever forgot to wear part of your school uniform."],
+["Round 3 – School Nostalgia","Sit down if you ever had a crush on someone in your own class."],["Round 3 – School Nostalgia","Sit down if you ever passed a handwritten note to someone during class."],["Round 3 – School Nostalgia","Sit down if you ever deliberately changed your route to school to meet a friend."],["Round 3 – School Nostalgia","Sit down if you ever pretended to know an answer when you actually had no clue."],["Round 3 – School Nostalgia","Sit down if you ever had a favourite teacher whose class you never wanted to miss."],["Round 3 – School Nostalgia","Sit down if you ever got caught laughing when the entire class was supposed to be silent."],
+["Round 4 – Final Survivors","Sit down if you can still remember your school roll number."],["Round 4 – Final Survivors","Sit down if you remember the full name of your first class teacher."],["Round 4 – Final Survivors","Sit down if you still remember your first school crush's full name."],["Round 4 – Final Survivors","Sit down if you can remember the names of all your classmates from your division."],["Round 4 – Final Survivors","Sit down if you have travelled from outside Mumbai specifically for this reunion."],["Round 4 – Final Survivors","Sit down if you are already planning to be the last person to leave tonight."]]},
+{title:"Atlas — Geography Battle",sub:"Everyone remains seated · Last player wins",rules:"Everyone remains seated. Host starts with a place, for example MUMBAI. Next person names a place beginning with the last letter (I). Continue around the room; no repeats. Five seconds to answer; if unable, the player is out. Continue until one winner. Before starting, announce the allowed categories and keep them consistent: Indian cities, Indian states, countries and/or world cities. Materials: microphone; optional reference for disputed answers; small prize.",items:[["How to play","Starting place: MUMBAI"],["Example chain","Mumbai → Indore → England → Delhi → Istanbul → London → Nagpur"],["Letter I","Indore · Istanbul · Italy"],["Letter E","England · Egypt · Ernakulam"],["Letter A","Agra · Australia · Ahmedabad"],["Letter N","Nagpur · Nepal · Nashik"],["Letter T","Thane · Tokyo · Thailand"],["Letter R","Rome · Russia · Ranchi"],["Letter L","London · Lucknow · Lisbon"]]},
+{title:"Akad Bakad Bambe Bo",sub:"Final elimination · Everyone starts standing",rules:"Everyone starts standing in a circle, or in a clear sequence if space is tight. Host recites the rhyme, pointing to one person per spoken word. The person pointed to on “Bhaga” sits down. Start again with the next person in the circle. Continue until one person remains. Materials: none; microphone optional.",items:[["The rhyme","Akad Bakad Bambe Bo\nAssi Nabbe Poore Sau\nSau Mein Laga Dhaga\nChor Nikal Ke Bhaga"],["Counting guide","Akad (1) · Bakad (2) · Bambe (3) · Bo (4) · Assi (5) · Nabbe (6) · Poore (7) · Sau (8)\nSau (9) · Mein (10) · Laga (11) · Dhaga (12) · Chor (13) · Nikal (14) · Ke (15) · Bhaga (16)"],["Elimination","The 16th person is eliminated. Begin the next round with the next person in the circle."]]}
+];
+
+const STORAGE_KEY = 'fatima99_host_state_v1';
+let screen = 'home', gi = 0, qi = 0, clueStep = 0, hideHostAnswer = false, hasStarted = false;
+let wakeLock = null;
+const $ = id => document.getElementById(id);
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ screen, gi, qi, clueStep, hasStarted }));
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    if (typeof s.gi === 'number' && s.gi >= 0 && s.gi < games.length) {
+      gi = s.gi;
+      qi = Math.min(Math.max(0, Number(s.qi) || 0), games[gi].items.length - 1);
+      clueStep = Math.min(Math.max(0, Number(s.clueStep) || 0), 4);
+      hasStarted = !!s.hasStarted;
+      screen = s.screen === 'game' ? 'game' : 'home';
+    }
+  } catch (e) {}
+}
+
+async function requestWakeLock() {
+  if (!('wakeLock' in navigator) || screen !== 'game') return;
+  try {
+    wakeLock = await navigator.wakeLock.request('screen');
+  } catch (e) {}
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && screen === 'game') requestWakeLock();
+});
+
+function init() {
+  const grid = $('gameGrid');
+  grid.innerHTML = '';
+  games.forEach((g, i) => {
+    const b = document.createElement('button');
+    b.className = 'gamebtn';
+    b.type = 'button';
+    b.innerHTML = `<span class="gnum">${i + 1}</span><span class="ginfo"><span class="gtitle">${g.title}</span><small>${g.sub}</small></span><span class="garrow">›</span>`;
+    b.onclick = () => openGame(i, 0);
+    grid.appendChild(b);
+  });
+
+  loadState();
+  if (screen === 'game') {
+    openGame(gi, qi, clueStep);
+  } else {
+    goHome(false);
+  }
+}
+
+function updateResumeBanner() {
+  const card = $('resumeCard');
+  if (hasStarted) {
+    const g = games[gi];
+    $('resumeTitle').textContent = `${gi + 1}. ${g.title}`;
+    $('resumeMeta').textContent = `Prompt ${qi + 1} of ${g.items.length}`;
+    card.classList.remove('hide');
+    $('navNext').textContent = `Resume Game ${gi + 1} →`;
+  } else {
+    card.classList.add('hide');
+    $('navNext').textContent = 'Start Game 1 →';
+  }
+}
+
+function goHome(scroll = true) {
+  screen = 'home';
+  $('home').classList.add('active');
+  $('game').classList.remove('active');
+  $('gameCount').textContent = 'HOME';
+  updateResumeBanner();
+  saveState();
+  if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function resumeSaved() {
+  openGame(gi, qi, clueStep);
+}
+
+function openGame(i, startQi = 0, startClue = 0) {
+  screen = 'game';
+  hasStarted = true;
+  gi = i;
+  qi = startQi;
+  clueStep = startClue;
+  $('home').classList.remove('active');
+  $('game').classList.add('active');
+  $('gameCount').textContent = `${i + 1} / ${games.length}`;
+  render();
+  saveState();
+  requestWakeLock();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function showRules() {
+  const c = $('rulesCard');
+  const opening = c.classList.contains('hide');
+  c.classList.toggle('hide');
+  $('rulesText').textContent = games[gi].rules;
+  $('rulesBtn').textContent = opening ? 'Hide rules' : 'Game rules';
+  if (opening) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function toggleHostSecret() {
+  hideHostAnswer = !hideHostAnswer;
+  render();
+}
+
+function render() {
+  const g = games[gi], item = g.items[qi];
+  $('gameKicker').textContent = `GAME ${gi + 1} OF ${games.length}`;
+  $('gameTitle').textContent = g.title;
+  $('gameSubtitle').textContent = g.sub;
+  $('counter').textContent = `${qi + 1} / ${g.items.length}`;
+  $('bar').style.width = ((qi + 1) / g.items.length * 100) + '%';
+  $('roundLabel').textContent = gi === 2 ? 'CLUE REVEAL' : (gi === 4 ? 'QUICK REFERENCE' : item[0]);
+
+  let body = '';
+  if (gi === 2) {
+    const nextClueLabel = clueStep < 3 ? `Reveal Clue ${clueStep + 1}` : 'Reveal Answer';
+    body = `
+      <div class="host-secret">
+        <div>
+          <div class="kicker">HOST ANSWER</div>
+          <div class="big ${hideHostAnswer ? 'secret-masked' : ''}">${item[0]}</div>
+        </div>
+        <button type="button" class="ghost" onclick="toggleHostSecret()">${hideHostAnswer ? 'Show' : 'Hide'}</button>
+      </div>
+      <p class="small">Keep the answer covered from participants. Reveal clues one by one.</p>`;
+    item[1].forEach((c, j) => {
+      body += `<div class="clue ${j < clueStep ? 'show' : ''}"><b>Clue ${j + 1}</b><br>${c}</div>`;
+    });
+    body += `
+      <div class="controls">
+        <button type="button" class="secondary" onclick="revealClue()">${nextClueLabel}</button>
+        <button type="button" class="secondary" onclick="revealAnswer()">Reveal answer</button>
+      </div>
+      <div class="clue answer-reveal ${clueStep >= 4 ? 'show' : ''}" id="answerBox"><b>Answer:</b> ${item[0]}</div>`;
+  } else if (gi === 4 && qi > 0) {
+    body = `<div class="kicker" style="margin-top:12px">${item[0]}</div><div class="question">${item[1]}</div>`;
+  } else {
+    body = `<div class="question">${item[1]}</div>`;
+  }
+
+  $('gameBody').innerHTML = body;
+  $('prev').disabled = qi === 0;
+  const isLastItem = qi === g.items.length - 1;
+  const nextLabel = isLastItem ? (gi === games.length - 1 ? 'Finish night ✓' : 'Next game →') : 'Next →';
+  $('next').textContent = nextLabel;
+  $('navNext').textContent = nextLabel;
+  $('rulesCard').classList.add('hide');
+  $('rulesBtn').textContent = 'Game rules';
+}
+
+function revealClue() {
+  if (clueStep < 3) {
+    clueStep++;
+    render();
+    saveState();
+  } else {
+    revealAnswer();
+  }
+}
+
+function revealAnswer() {
+  clueStep = 4;
+  render();
+  saveState();
+}
+
+function navAction() {
+  if (screen === 'home') {
+    if (hasStarted) resumeSaved();
+    else openGame(0, 0);
+  } else {
+    move(1);
+  }
+}
+
+function move(d) {
+  if (screen !== 'game') return;
+  const g = games[gi];
+  if (d > 0) {
+    if (qi < g.items.length - 1) {
+      qi++;
+      clueStep = 0;
+      render();
+      saveState();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } else if (gi < games.length - 1) {
+      openGame(gi + 1, 0, 0);
+    } else {
+      hasStarted = false;
+      gi = 0;
+      qi = 0;
+      clueStep = 0;
+      goHome();
+    }
+  } else if (qi > 0) {
+    qi--;
+    clueStep = 0;
+    render();
+    saveState();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+}
+
+// Swipe left/right on question card
+let touchStartX = 0, touchStartY = 0;
+const qCard = $('questionCard');
+qCard.addEventListener('touchstart', (e) => {
+  if (!e.touches.length) return;
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+qCard.addEventListener('touchend', (e) => {
+  if (!e.changedTouches.length) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    if (dx < 0) move(1);
+    else move(-1);
+  }
+}, { passive: true });
+
+// Service Worker for 100% Offline Support
+function markOfflineReady(text) {
+  const pill = $('offlinePill');
+  pill.classList.add('offline-ok');
+  $('offlineText').textContent = text;
+}
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      if (navigator.serviceWorker.controller || reg.active) {
+        markOfflineReady('Offline Ready');
+      } else {
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'activated') markOfflineReady('Offline Ready');
+          });
+        });
+      }
+    }).catch(() => {
+      $('offlineText').textContent = 'Local Mode';
+    });
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => markOfflineReady('Offline Ready'));
+} else {
+  markOfflineReady('Offline Ready');
+}
+
+init();
+</script>
+</body>
+</html>

@@ -386,7 +386,8 @@ function render() {
 
   let body = '';
   if (gi === 2) {
-    const nextClueLabel = clueStep < 3 ? `Reveal Clue ${clueStep + 1}` : 'Reveal Answer';
+    const nextClueLabel = clueStep < 3 ? `Reveal Clue ${clueStep + 1}` : 'All clues shown';
+    const ansLabel = clueStep >= 4 ? 'Answer shown ✓' : 'Reveal answer';
     body = `
       <div class="host-secret">
         <div>
@@ -401,8 +402,8 @@ function render() {
     });
     body += `
       <div class="controls">
-        <button type="button" class="secondary" onclick="revealClue()">${nextClueLabel}</button>
-        <button type="button" class="secondary" onclick="revealAnswer()">Reveal answer</button>
+        <button type="button" class="secondary" onclick="revealClue()" ${clueStep >= 3 ? 'disabled' : ''}>${nextClueLabel}</button>
+        <button type="button" class="secondary" onclick="revealAnswer()" ${clueStep >= 4 ? 'disabled' : ''}>${ansLabel}</button>
       </div>
       <div class="clue answer-reveal ${clueStep >= 4 ? 'show' : ''}" id="answerBox"><b>Answer:</b> ${item[0]}</div>`;
   } else if (gi === 4 && qi > 0) {

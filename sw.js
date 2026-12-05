@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fatima-99-host-v1';
+const CACHE_NAME = 'fatima-99-host-v2';
 const ASSETS = [
   './',
   './index.html',
